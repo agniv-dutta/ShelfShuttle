@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { Fragment, useMemo, useState, type FormEvent } from 'react';
 import { Modal } from '@mantine/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { IconArrowDownToArc, IconArrowUpFromArc, IconBox, IconRefresh, IconTransfer } from '@tabler/icons-react';
@@ -136,8 +136,8 @@ export function WarehousePage() {
         <div className="map-grid" aria-label="Warehouse locations">
           <div className="grid-corner" />
           {['A', 'B', 'C', 'D', 'E'].map((col) => <div className="grid-col-label" key={col}>{col}</div>)}
-          {Array.from({ length: 5 }, (_, row) => <>
-            <div className="grid-row-label" key={`row-${row}`}>{row + 1}</div>
+          {Array.from({ length: 5 }, (_, row) => <Fragment key={`row-${row}`}>
+            <div className="grid-row-label">{row + 1}</div>
             {['A', 'B', 'C', 'D', 'E'].map((col) => {
               const code = `${col}${row + 1}`;
               const location = ordered.find((item) => item.code === code);
@@ -150,7 +150,7 @@ export function WarehousePage() {
                   <><span className="cell-state">{location.occupied ? 'Occupied' : 'Free'}</span>{location.occupied && <span className="cell-pallet">{location.pallet?.pallet_number || location.pallet?.product_name || 'Pallet'}</span>}</>}
               </button>;
             })}
-          </>)}
+          </Fragment>)}
         </div>
       </div>
       <div className="map-footnote"><span><span className="live-dot" /> Updates automatically every 3 seconds</span><span>Transfer point A1 is not a storage location</span></div>

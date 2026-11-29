@@ -1,6 +1,6 @@
 # AI usage
 
-GitHub Copilot (this coding agent) was used to scaffold and implement this frontend, its UI flows, Playwright suite, and documentation. The implementation and supplied brief/docs were reviewed during the work. The app has not been connected to a running API in this workspace; test and build claims are limited to commands actually run and recorded in the README.
+OpenAI Codex (this coding agent) assisted with the existing React/Vite implementation and, during this completion pass, reviewed the brief, added the missing backend README, and updated verification documentation. The supplied brief and current code were checked against one another. Local API integration was exercised as recorded in the README; hosted integration was not.
 
 ## Work supported
 
@@ -10,11 +10,11 @@ GitHub Copilot (this coding agent) was used to scaffold and implement this front
 
 ## Checks and corrections
 
-- Actual commands and their results are recorded in [README.md](README.md). The React source and Playwright test files were type-checked; the live API integration was not run.
+- Actual commands and their results are recorded in [README.md](README.md). The UI passed strict type checking, lint, production build, and all 11 Playwright E2E scenarios against the local Django API and a fresh SQLite database.
 - During implementation, the initial Vite scaffold's server configuration was replaced with `HOST`/`PORT` support and ordered API URL mapping; that was verified by serving on port 5174. Strict checks were extended to the Playwright files, and route-level code splitting removed the initial oversized single bundle warning.
-- Human review of API compatibility and role enforcement: `<<FILL ME>>`.
+- The first browser run exposed a local setup omission: the Django process had no CORS origin configured, so browser login was blocked even though API requests from the test runner worked. I restarted it with the UI origin, matching `backend/evaluation.json`, and the full suite passed.
 
 ## Remaining uncertainty
 
-- `<<FILL ME: record any incomplete test run, API behavior you have not verified, or deployment limitation after your own review>>`.
-- No backend code, hosted service, user credentials or real deployment values were created or changed by this frontend task.
+- Hosted deployment, provider-specific configuration and hosted smoke tests remain unverified. The application requires its API to be running and CORS to allow the UI origin.
+- The disposable local passwords used for verification were not committed. No hosted service, hosted credentials, or real deployment values were created.

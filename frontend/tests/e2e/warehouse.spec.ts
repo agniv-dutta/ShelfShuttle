@@ -101,7 +101,7 @@ test('technician is blocked from dashboard and user administration', async ({ pa
 test('admin creates an account, then deactivates it', async ({ page, request }) => {
   await loginUi(page, 'admin');
   const username = `e2e-user-${Date.now()}`;
-  const password = `E2ePass-${Date.now()}-X`;
+  const password = `T8!q${crypto.randomUUID()}#p`;
   const headers = await authHeaders(request, 'admin');
   let newUserId: number | undefined;
   try {
@@ -109,9 +109,9 @@ test('admin creates an account, then deactivates it', async ({ page, request }) 
     await page.getByTestId('create-user-button').click();
     await page.getByLabel('Username').fill(username);
     await page.getByLabel('Temporary password').fill(password);
-    await page.getByRole('dialog').getByLabel('Role', { exact: true }).selectOption('technician');
+    await page.getByTestId('create-user-form').locator('select').selectOption('technician');
     await page.getByRole('button', { name: 'Create user' }).click();
-    await expect(page.getByText(username)).toBeVisible();
+    await expect(page.getByTestId('users-table').getByText(username, { exact: true })).toBeVisible();
     const listed = await request.get(`${apiBase}/api/users/`, { headers });
     const body = await listed.json() as Array<{ id: number; username: string }> | { results: Array<{ id: number; username: string }> };
     const newUser = (Array.isArray(body) ? body : body.results).find((item) => item.username === username);
