@@ -56,9 +56,12 @@ export function WarehousePage() {
       await refreshAfterAction();
     },
     onError: (reason: ApiError) => {
+      const message = reason instanceof TypeError
+        ? 'Unable to reach the warehouse server. The map will retry automatically.'
+        : reason.message || 'Unable to load pallet.';
       setError(reason.status === 409
-        ? `${reason.message} Refreshing the map in case another operator changed this location.`
-        : reason.message || 'Unable to load pallet.');
+        ? `${reason.message || 'The warehouse state changed.'} Refreshing the map in case another operator changed this location.`
+        : message);
       if (reason.fields) {
         const mapped: Record<string, string> = {};
         Object.entries(reason.fields).forEach(([key, messages]) => { mapped[key] = messages[0] ?? 'Invalid value'; });
@@ -77,7 +80,10 @@ export function WarehousePage() {
       await refreshAfterAction();
     },
     onError: (reason: ApiError) => {
-      setError(reason.status === 409 ? 'This pallet may already have been unloaded by another operator. The map has been refreshed.' : reason.message);
+      const message = reason instanceof TypeError
+        ? 'Unable to reach the warehouse server. The map will retry automatically.'
+        : reason.message || 'Unable to unload pallet.';
+      setError(reason.status === 409 ? `${reason.message || 'This pallet may already have been unloaded.'} The map has been refreshed.` : message);
       if (reason.status === 409) void refreshAfterAction();
     },
   });

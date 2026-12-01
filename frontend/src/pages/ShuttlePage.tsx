@@ -5,7 +5,7 @@ import type { Shuttle } from '../api/types';
 import { ErrorState, LoadingState, PageHeader } from '../components/AppShell';
 
 export function ShuttlePage() {
-  const query = useQuery({ queryKey: ['shuttle'], queryFn: () => apiRequest<Shuttle>('/api/shuttle/'), refetchInterval: 5000, refetchOnWindowFocus: true });
+  const query = useQuery({ queryKey: ['shuttle'], queryFn: () => apiRequest<Shuttle>('/api/shuttle/'), refetchInterval: () => document.visibilityState === 'visible' ? 5000 : false, refetchOnWindowFocus: true, refetchOnReconnect: true });
   if (query.isLoading) return <LoadingState label="Checking shuttle status…" />;
   if (query.isError || !query.data) return <ErrorState message={(query.error as Error)?.message ?? 'Shuttle status is unavailable.'} retry={() => void query.refetch()} />;
   const shuttle = query.data;

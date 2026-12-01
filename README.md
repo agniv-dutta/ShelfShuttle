@@ -14,6 +14,24 @@ Responsive warehouse management application for a 5×5 floor, with a React + Typ
 
 Demo usernames: `demo_admin`, `demo_auditor`, and `demo_technician`. Passwords are provided through environment variables and are not stored in this repository.
 
+## Repository layout
+
+```text
+ShelfShuttle/
+├── README.md                 # Project overview, setup, API, operations, deployment
+├── backend/                  # Django REST Framework API
+│   ├── config/                # Settings, URL routing, WSGI, error handling
+│   └── apps/
+│       ├── accounts/          # Roles, authentication, user administration
+│       ├── warehouse/         # Locations, pallets, shuttle, movements, stock services
+│       └── reports/           # Dashboard aggregation and occupancy snapshots
+└── frontend/                 # React, TypeScript, Vite browser application
+    ├── src/                   # Pages, components, auth, API client
+    ├── tests/e2e/             # Playwright end-to-end tests
+    ├── DESIGN.md              # Frontend behavior and design decisions
+    └── AI_USAGE.md            # AI assistance and verification notes
+```
+
 ## Features
 
 - Warehouse map with green free storage, red occupied storage, a distinct A1 transfer point, location details, and three-second refresh polling.
@@ -186,13 +204,12 @@ npm test
 
 The suite is noninteractive, uses Chromium, does not start a competing server, and writes a full JSON report. It covers load/inspect/unload, validation, duplicate conflicts, role access, user creation/deactivation, cross-session polling, shuttle status, and a 375px mobile flow.
 
-### Recorded results (2026-11-29)
+### Recorded results (2026-12-01)
 
 - Backend: `python manage.py test` — **13 passed**.
 - UI: `npm run build` — passed; `npm run lint` — passed.
-- Playwright: `npm test -- --list` — 11 discovered; full local `npm test` — **11 passed** on Chromium using a fresh SQLite database and disposable local accounts.
-- Dev server check with `HOST=127.0.0.1`, `PORT=5174` — HTTP 200; 375px login screen had no horizontal overflow or browser errors.
-- First E2E attempt omitted CORS and failed in browser login. Re-running with `CORS_ALLOWED_ORIGINS=http://127.0.0.1:5173` (as configured for evaluation) passed all tests. No hosted credentials were used.
+- Playwright: `npm test` — **11 passed, 0 failed, 0 skipped** on Chromium with a fresh SQLite database, local API/UI servers, and disposable local accounts. Scenarios cover stock workflows, validation and conflicts, role restrictions, user administration, polling, shuttle status, and a 375px mobile flow.
+- The initial browser run lacked the configured CORS origin; rerunning with `CORS_ALLOWED_ORIGINS=http://127.0.0.1:5173` passed. No hosted credentials were used.
 
 ## Deployment and known limitations
 

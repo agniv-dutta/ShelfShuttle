@@ -7,7 +7,7 @@ import type { DashboardResponse, Pallet } from '../api/types';
 import { ErrorState, LoadingState, PageHeader } from '../components/AppShell';
 
 export function DashboardPage() {
-  const query = useQuery({ queryKey: ['dashboard'], queryFn: () => apiRequest<DashboardResponse>('/api/dashboard/'), refetchInterval: 15000 });
+  const query = useQuery({ queryKey: ['dashboard'], queryFn: () => apiRequest<DashboardResponse>('/api/dashboard/'), refetchInterval: () => document.visibilityState === 'visible' ? 15000 : false, refetchOnWindowFocus: true, refetchOnReconnect: true });
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<keyof Pallet>('pallet_number');
   const [ascending, setAscending] = useState(true);

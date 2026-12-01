@@ -1,13 +1,27 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { IconBuildingWarehouse, IconChartBar, IconMenu2, IconLogout, IconUserCog, IconTruck, IconX } from '@tabler/icons-react';
 import { useAuth } from '../auth/useAuth';
+import { API_BASE_URL } from '../api/client';
 
 export function AppShell() {
   const { user, logout, hasRole } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const healthQuery = useQuery({
+    queryKey: ['api-health'],
+    queryFn: async () => {
+      const response = await fetch(`${API_BASE_URL}/health/`);
+      return response.ok;
+    },
+    refetchInterval: () => (document.visibilityState === 'visible' ? 10000 : false),
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
+  const online = healthQuery.data === true;
+  const checking = healthQuery.isFetching && healthQuery.data === undefined;
   const links = [
     { to: '/', label: 'Warehouse', icon: IconBuildingWarehouse, visible: true },
     { to: '/shuttle', label: 'Shuttle', icon: IconTruck, visible: true },
@@ -43,7 +57,7 @@ export function AppShell() {
               </NavLink>
             ))}
           </nav>
-          <div className="sidebar-bottom"><span className="live-dot" /> Warehouse system online</div>
+          <div className="sidebar-bottom"><span className={`live-dot ${online ? '' : checking ? 'live-dot-warn' : 'live-dot-offline'}`} /> {online ? 'Warehouse system online' : checking ? 'Reconnecting…' : 'System offline'}</div>
         </aside>
         {menuOpen && <button className="mobile-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
         <main className="main-content"><Outlet /></main>

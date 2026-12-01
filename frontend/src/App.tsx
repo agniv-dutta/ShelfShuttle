@@ -24,7 +24,10 @@ function ForbiddenPage() {
 function AuthExpiryHandler() {
   const { logout } = useAuth();
   useEffect(() => {
-    setUnauthorizedHandler(logout);
+    setUnauthorizedHandler(() => {
+      sessionStorage.setItem('shelfshuttle.sessionExpired', 'Your session expired. Please sign in again.');
+      logout();
+    });
     return () => setUnauthorizedHandler(() => undefined);
   }, [logout]);
   return null;

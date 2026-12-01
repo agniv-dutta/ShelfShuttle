@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { IconArrowRight, IconBuildingWarehouse } from '@tabler/icons-react';
 import type { ApiError } from '../api/types';
@@ -14,12 +14,19 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const message = sessionStorage.getItem('shelfshuttle.sessionExpired');
+    if (message) {
+      setError(message);
+      sessionStorage.removeItem('shelfshuttle.sessionExpired');
+    }
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
     setBusy(true);
-    const timer = window.setTimeout(() => setSlow(true), 5000);
+    const timer = window.setTimeout(() => setSlow(true), 4000);
     try {
       await login(username.trim(), password);
       navigate((location.state as { from?: string } | null)?.from || '/', { replace: true });
